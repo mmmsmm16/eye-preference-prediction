@@ -47,6 +47,7 @@ const SAMPLE_IMAGES = [
     src: 'https://picsum.photos/seed/img4/512/512'
   }
 ];
+<<<<<<< HEAD
 // 利用可能なモデルの定義
 const AVAILABLE_MODELS = [
   { id: 'lstm_method1', name: 'LSTM Method 1', type: 'lstm' },
@@ -54,6 +55,8 @@ const AVAILABLE_MODELS = [
   { id: 'transformer_method1', name: 'Transformer Method 1', type: 'transformer' },
   { id: 'transformer_method2', name: 'Transformer Method 2', type: 'transformer' }
 ];
+=======
+>>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
 
 function App() {
   // 状態管理
@@ -71,17 +74,24 @@ function App() {
   const [imageSets, setImageSets] = useState([]);
   const [currentImageSet, setCurrentImageSet] = useState(null);
   const [showConfirmEnd, setShowConfirmEnd] = useState(false);
+<<<<<<< HEAD
   const [selectedModel, setSelectedModel] = useState(null);
+=======
+
+>>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
 
   const { 
     gazeData, 
     isConnected: isEyeTrackerConnected, 
     error: eyeTrackerError 
   } = useEyeTracker('ws://host.docker.internal:8765');
+<<<<<<< HEAD
   
   const handleModelSelect = useCallback((modelId) => {
     setSelectedModel(modelId);
   }, []);
+=======
+>>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
 
     // 画像セットの読み込み
     useEffect(() => {
@@ -148,12 +158,15 @@ function App() {
 
   // セッション開始
   const startSession = useCallback(async () => {
+<<<<<<< HEAD
     if (!selectedModel || !currentImageSet) {
       setErrorMessage('Please select both image set and model');
       setShowErrorDialog(true);
       return;
     }
 
+=======
+>>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
     try {
       const sessionId = sessionManager.startNewSession();
       setSessionStarted(true);
@@ -163,7 +176,11 @@ function App() {
       setErrorMessage('Failed to start session');
       setShowErrorDialog(true);
     }
+<<<<<<< HEAD
   }, [selectedModel, currentImageSet, startNewTrial]);
+=======
+  }, [startNewTrial]);
+>>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
 
   const handleEndSession = useCallback(() => {
     // セッションをリセット
@@ -305,9 +322,12 @@ function App() {
           imageSets={imageSets}
           selectedSet={currentImageSet}
           onSetSelect={handleSetSelect}
+<<<<<<< HEAD
           models={AVAILABLE_MODELS}
           selectedModel={selectedModel}
           onModelSelect={handleModelSelect}
+=======
+>>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
           onStartSession={startSession}
           isConnected={isEyeTrackerConnected}
         />
