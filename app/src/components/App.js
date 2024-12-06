@@ -47,6 +47,13 @@ const SAMPLE_IMAGES = [
     src: 'https://picsum.photos/seed/img4/512/512'
   }
 ];
+// 利用可能なモデルの定義
+const AVAILABLE_MODELS = [
+  { id: 'lstm_method1', name: 'LSTM Method 1', type: 'lstm' },
+  { id: 'lstm_method2', name: 'LSTM Method 2', type: 'lstm' },
+  { id: 'transformer_method1', name: 'Transformer Method 1', type: 'transformer' },
+  { id: 'transformer_method2', name: 'Transformer Method 2', type: 'transformer' }
+];
 
 function App() {
   // 状態管理
@@ -64,13 +71,17 @@ function App() {
   const [imageSets, setImageSets] = useState([]);
   const [currentImageSet, setCurrentImageSet] = useState(null);
   const [showConfirmEnd, setShowConfirmEnd] = useState(false);
-
+  const [selectedModel, setSelectedModel] = useState(null);
 
   const { 
     gazeData, 
     isConnected: isEyeTrackerConnected, 
     error: eyeTrackerError 
   } = useEyeTracker('ws://host.docker.internal:8765');
+  
+  const handleModelSelect = useCallback((modelId) => {
+    setSelectedModel(modelId);
+  }, []);
 
     // 画像セットの読み込み
     useEffect(() => {
@@ -137,6 +148,12 @@ function App() {
 
   // セッション開始
   const startSession = useCallback(async () => {
+    if (!selectedModel || !currentImageSet) {
+      setErrorMessage('Please select both image set and model');
+      setShowErrorDialog(true);
+      return;
+    }
+
     try {
       const sessionId = sessionManager.startNewSession();
       setSessionStarted(true);
@@ -146,7 +163,7 @@ function App() {
       setErrorMessage('Failed to start session');
       setShowErrorDialog(true);
     }
-  }, [startNewTrial]);
+  }, [selectedModel, currentImageSet, startNewTrial]);
 
   const handleEndSession = useCallback(() => {
     // セッションをリセット
@@ -288,6 +305,9 @@ function App() {
           imageSets={imageSets}
           selectedSet={currentImageSet}
           onSetSelect={handleSetSelect}
+          models={AVAILABLE_MODELS}
+          selectedModel={selectedModel}
+          onModelSelect={handleModelSelect}
           onStartSession={startSession}
           isConnected={isEyeTrackerConnected}
         />

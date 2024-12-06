@@ -7,13 +7,17 @@ import {
   InputLabel, 
   Select, 
   MenuItem,
-  Paper 
+  Paper,
+  Grid 
 } from '@mui/material';
 
 const StartScreen = ({
   imageSets,
   selectedSet,
   onSetSelect,
+  models,
+  selectedModel,
+  onModelSelect,
   onStartSession,
   isConnected
 }) => {
@@ -32,30 +36,54 @@ const StartScreen = ({
       </Typography>
       
       <Paper sx={{ p: 4, maxWidth: 400, width: '100%' }}>
-        <FormControl fullWidth sx={{ mb: 3 }}>
-          <InputLabel id="image-set-select-label">Select Image Set</InputLabel>
-          <Select
-            labelId="image-set-select-label"
-            value={selectedSet || ''}
-            label="Select Image Set"
-            onChange={(e) => onSetSelect(e.target.value)}
-          >
-            {imageSets.map((set) => (
-              <MenuItem key={set} value={set}>
-                {set}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <Grid container spacing={3}>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel id="image-set-select-label">Select Image Set</InputLabel>
+              <Select
+                labelId="image-set-select-label"
+                value={selectedSet || ''}
+                label="Select Image Set"
+                onChange={(e) => onSetSelect(e.target.value)}
+              >
+                {imageSets.map((set) => (
+                  <MenuItem key={set} value={set}>
+                    {set}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
 
-        <Button
-          variant="contained"
-          fullWidth
-          onClick={onStartSession}
-          disabled={!isConnected || !selectedSet}
-        >
-          Start Session
-        </Button>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel id="model-select-label">Select Model</InputLabel>
+              <Select
+                labelId="model-select-label"
+                value={selectedModel || ''}
+                label="Select Model"
+                onChange={(e) => onModelSelect(e.target.value)}
+              >
+                {models.map((model) => (
+                  <MenuItem key={model.id} value={model.id}>
+                    {model.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+
+          <Grid item xs={12}>
+            <Button
+              variant="contained"
+              fullWidth
+              onClick={onStartSession}
+              disabled={!isConnected || !selectedSet || !selectedModel}
+            >
+              Start Session
+            </Button>
+          </Grid>
+        </Grid>
 
         {!isConnected && (
           <Typography color="error" sx={{ mt: 2, textAlign: 'center' }}>
