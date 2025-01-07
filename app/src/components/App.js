@@ -47,7 +47,6 @@ const SAMPLE_IMAGES = [
     src: 'https://picsum.photos/seed/img4/512/512'
   }
 ];
-<<<<<<< HEAD
 // 利用可能なモデルの定義
 const AVAILABLE_MODELS = [
   { id: 'lstm_method1', name: 'LSTM Method 1', type: 'lstm' },
@@ -55,8 +54,6 @@ const AVAILABLE_MODELS = [
   { id: 'transformer_method1', name: 'Transformer Method 1', type: 'transformer' },
   { id: 'transformer_method2', name: 'Transformer Method 2', type: 'transformer' }
 ];
-=======
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
 
 function App() {
   // 状態管理
@@ -74,24 +71,28 @@ function App() {
   const [imageSets, setImageSets] = useState([]);
   const [currentImageSet, setCurrentImageSet] = useState(null);
   const [showConfirmEnd, setShowConfirmEnd] = useState(false);
-<<<<<<< HEAD
-  const [selectedModel, setSelectedModel] = useState(null);
-=======
+  const [selectedModel, setSelectedModel] = useState('transformer_method2');
+  const [totalSteps, setTotalSteps] = useState(10); // デフォルト値を10に設定
 
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
+  // ステップ数変更のハンドラー
+  const handleNumStepsChange = useCallback((newValue) => {
+    if (newValue >= 1 && newValue <= 100) {
+      setTotalSteps(newValue);
+    }
+  }, []);
+
+  // 進捗率の計算
+  const progressPercentage = (currentStep / totalSteps) * 100;
 
   const { 
     gazeData, 
     isConnected: isEyeTrackerConnected, 
     error: eyeTrackerError 
   } = useEyeTracker('ws://host.docker.internal:8765');
-<<<<<<< HEAD
   
   const handleModelSelect = useCallback((modelId) => {
     setSelectedModel(modelId);
   }, []);
-=======
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
 
     // 画像セットの読み込み
     useEffect(() => {
@@ -158,29 +159,24 @@ function App() {
 
   // セッション開始
   const startSession = useCallback(async () => {
-<<<<<<< HEAD
     if (!selectedModel || !currentImageSet) {
       setErrorMessage('Please select both image set and model');
       setShowErrorDialog(true);
       return;
     }
 
-=======
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
     try {
       const sessionId = sessionManager.startNewSession();
       setSessionStarted(true);
+      setCurrentStep(0); // カウンターをリセット
       startNewTrial();
     } catch (error) {
       console.error('Error starting session:', error);
       setErrorMessage('Failed to start session');
       setShowErrorDialog(true);
     }
-<<<<<<< HEAD
   }, [selectedModel, currentImageSet, startNewTrial]);
-=======
-  }, [startNewTrial]);
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
+
 
   const handleEndSession = useCallback(() => {
     // セッションをリセット
@@ -196,6 +192,16 @@ function App() {
   const handleSetSelect = useCallback((imageSet) => {
     setCurrentImageSet(imageSet);
     imageManager.selectImageSet(imageSet);
+  }, []);
+
+  const resetSession = useCallback(() => {
+    setSessionStarted(false);
+    setPhase(PHASES.SELECTION);
+    setSelectedImage(null);
+    setPrediction(null);
+    setPredictionConfidence(null);
+    setCurrentStep(0);
+    setCurrentImageSet(null);
   }, []);
 
   // スペースキー押下時の処理
@@ -268,12 +274,17 @@ function App() {
 
   // 次のトライアルへ
   const handleNextTrial = useCallback(() => {
+    if (currentStep >= totalSteps) {
+      // 最終ステップに達したら自動的にセッションを終了して初期画面に戻る
+      resetSession();
+      return;
+    }
     setSelectedImage(null);
     setPrediction(null);
     setPredictionConfidence(null);
     setPhase(PHASES.SELECTION);
     startNewTrial();
-  }, []);
+  }, [currentStep, totalSteps, resetSession]);
 
   // 終了確認ダイアログ
   const EndConfirmDialog = () => (
@@ -322,14 +333,13 @@ function App() {
           imageSets={imageSets}
           selectedSet={currentImageSet}
           onSetSelect={handleSetSelect}
-<<<<<<< HEAD
           models={AVAILABLE_MODELS}
           selectedModel={selectedModel}
           onModelSelect={handleModelSelect}
-=======
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
           onStartSession={startSession}
           isConnected={isEyeTrackerConnected}
+          numSteps={totalSteps}
+          onNumStepsChange={handleNumStepsChange}
         />
       ) : (
         <>
@@ -347,7 +357,7 @@ function App() {
   
           <LinearProgress 
             variant="determinate" 
-            value={currentStep * 10} 
+            value={progressPercentage} 
             sx={{ mb: 2 }} 
           />
   
@@ -365,27 +375,28 @@ function App() {
             />
           )}
   
-          {phase === PHASES.RESULT && (
-            <>
-              <ResultDisplay 
-                images={images}
-                predictedIndex={prediction}
-                selectedIndex={selectedImage}
-                confidence={predictionConfidence}
-                gazeData={isDebugMode ? gazeData : null}
-                showDebug={isDebugMode}
-                onNext={handleNextTrial}
-                onEnd={handleEndSession}
-              />
-              <Box sx={{ mt: 2, display: 'flex', justifyContent: 'between' }}>
-                <Typography>
-                  Step: {currentStep} | Image Set: {currentImageSet}
-                </Typography>
-              </Box>
+
+      {phase === PHASES.RESULT && (
+                <>
+                  <ResultDisplay 
+                    images={images}
+                    predictedIndex={prediction}
+                    selectedIndex={selectedImage}
+                    confidence={predictionConfidence}
+                    gazeData={isDebugMode ? gazeData : null}
+                    showDebug={isDebugMode}
+                    onNext={handleNextTrial}
+                    onEnd={resetSession}
+                  />
+                  <Box sx={{ mt: 2, display: 'flex', justifyContent: 'between' }}>
+                    <Typography>
+                      Step: {currentStep + 1}/{totalSteps} | Image Set: {currentImageSet}
+                    </Typography>
+                  </Box>
+                </>
+              )}
             </>
           )}
-        </>
-      )}
   
       {showErrorDialog && (
         <Box

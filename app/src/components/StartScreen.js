@@ -7,26 +7,22 @@ import {
   InputLabel, 
   Select, 
   MenuItem,
-<<<<<<< HEAD
   Paper,
-  Grid 
-=======
-  Paper 
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
+  Grid,
+  TextField 
 } from '@mui/material';
 
 const StartScreen = ({
   imageSets,
   selectedSet,
   onSetSelect,
-<<<<<<< HEAD
   models,
   selectedModel,
   onModelSelect,
-=======
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
   onStartSession,
-  isConnected
+  isConnected,
+  numSteps,
+  onNumStepsChange
 }) => {
   return (
     <Box
@@ -43,7 +39,6 @@ const StartScreen = ({
       </Typography>
       
       <Paper sx={{ p: 4, maxWidth: 400, width: '100%' }}>
-<<<<<<< HEAD
         <Grid container spacing={3}>
           <Grid item xs={12}>
             <FormControl fullWidth>
@@ -82,42 +77,28 @@ const StartScreen = ({
           </Grid>
 
           <Grid item xs={12}>
+            <TextField
+              fullWidth
+              type="number"
+              label="Number of Steps"
+              value={numSteps}
+              onChange={(e) => onNumStepsChange(parseInt(e.target.value, 10))}
+              inputProps={{ min: 1, max: 100 }}
+              helperText="Enter the number of trials to perform (1-100)"
+            />
+          </Grid>
+
+          <Grid item xs={12}>
             <Button
               variant="contained"
               fullWidth
               onClick={onStartSession}
-              disabled={!isConnected || !selectedSet || !selectedModel}
+              disabled={!isConnected || !selectedSet || !selectedModel || !numSteps}
             >
               Start Session
             </Button>
           </Grid>
         </Grid>
-=======
-        <FormControl fullWidth sx={{ mb: 3 }}>
-          <InputLabel id="image-set-select-label">Select Image Set</InputLabel>
-          <Select
-            labelId="image-set-select-label"
-            value={selectedSet || ''}
-            label="Select Image Set"
-            onChange={(e) => onSetSelect(e.target.value)}
-          >
-            {imageSets.map((set) => (
-              <MenuItem key={set} value={set}>
-                {set}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-        <Button
-          variant="contained"
-          fullWidth
-          onClick={onStartSession}
-          disabled={!isConnected || !selectedSet}
-        >
-          Start Session
-        </Button>
->>>>>>> 6be20b55c4b6a32f09cd57e31a34f2675e8730f8
 
         {!isConnected && (
           <Typography color="error" sx={{ mt: 2, textAlign: 'center' }}>
